@@ -51,6 +51,29 @@ ENTRA_ISSUER = f"https://login.microsoftonline.com/{ENTRA_TENANT_ID}/v2.0"
 ENTRA_JWKS_URL = f"https://login.microsoftonline.com/{ENTRA_TENANT_ID}/discovery/v2.0/keys"
 entra_jwks_client = PyJWKClient(ENTRA_JWKS_URL)
 
+import boto3
+
+_EMAIL_CANONICAL_CACHE = {}
+
+def resolve_user_id(current_user: dict, fallback_id: str) -> str:
+    email = current_user.get("email")
+    if not email or current_user.get("sub") == "anonymous-user":
+        return fallback_id
+    if email not in _EMAIL_CANONICAL_CACHE:
+        try:
+            cognito_idp = boto3.client("cognito-idp", region_name=COGNITO_REGION)
+            users = cognito_idp.list_users(
+                UserPoolId=USER_POOL_ID, Filter=f'email = "{email}"'
+            ).get("Users", [])
+            if users:
+                oldest = min(users, key=lambda u: u["UserCreateDate"])
+                _EMAIL_CANONICAL_CACHE[email] = next(
+                    a["Value"] for a in oldest["Attributes"] if a["Name"] == "sub"
+                )
+        except Exception:
+            return fallback_id
+    return _EMAIL_CANONICAL_CACHE.get(email, fallback_id)
+
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     # Allow test suite / bypass when in testing mode or credentials not provided in dev
     if os.getenv("TESTING") == "1" or not credentials:
@@ -138,10 +161,12 @@ api_router = APIRouter(dependencies=[Depends(get_current_user)])
 @api_router.post("/upload-resume")
 async def upload_resume(
     resume: UploadFile = File(...),
-    user_id: str = Form(...)
+    user_id: str = Form(...),
+    current_user: dict = Depends(get_current_user)
 ):
+    uid = resolve_user_id(current_user, user_id)
     file_bytes = await resume.read()
-    folder = user_id
+    folder = uid
     existing_files = supabase.storage.from_("resumes").list(folder)
     if existing_files:
         files_to_delete = [
@@ -160,7 +185,7 @@ async def upload_resume(
     )
     result = process_resume(
         resume_bytes=file_bytes,
-        user_id=user_id
+        user_id=uid
     )
 
     return {
@@ -170,17 +195,19 @@ async def upload_resume(
     }
 
 @api_router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, current_user: dict = Depends(get_current_user)):
+    uid = resolve_user_id(current_user, request.user_id)
     answer = rag_service.answer_question(
-        user_id=request.user_id,
+        user_id=uid,
         question=request.question
     )
     return ChatResponse(answer=answer)
 
 @api_router.post("/interview/start", response_model=StartInterviewResponse)
-async def start_interview(request: StartInterviewRequest):
+async def start_interview(request: StartInterviewRequest, current_user: dict = Depends(get_current_user)):
+    uid = resolve_user_id(current_user, request.user_id)
     result = interview_service.start_interview(
-        user_id=request.user_id
+        user_id=uid
     )
     return StartInterviewResponse(
         interview_id=result["interview_id"],
@@ -228,17 +255,19 @@ async def transcribe_audio(file: UploadFile = File(...)):
     }
 
 @api_router.get("/history/{user_id}")
-async def get_history(user_id: str):
-    return history_service.get_history(user_id)
+async def get_history(user_id: str, current_user: dict = Depends(get_current_user)):
+    uid = resolve_user_id(current_user, user_id)
+    return history_service.get_history(uid)
 
 @api_router.get("/history/details/{interview_id}")
 async def get_interview_details(interview_id: str):
     return history_service.get_interview_details(interview_id)
 
 @api_router.post("/feedback")
-async def submit_feedback(request: FeedbackRequest):
+async def submit_feedback(request: FeedbackRequest, current_user: dict = Depends(get_current_user)):
+    uid = resolve_user_id(current_user, request.user_id)
     result = app_feedback_service.submit_feedback(
-        request.user_id,
+        uid,
         request.message
     )
     return {
