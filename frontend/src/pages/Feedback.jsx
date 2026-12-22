@@ -1,36 +1,36 @@
 import { useState } from "react";
+import { useAuth } from "react-oidc-context";
 import api from "../services/api";
 import { supabase } from "../services/supabase";
 
 
 function Feedback(){
-
+    const auth = useAuth();
     const [message,setMessage] = useState("");
     const [submitted,setSubmitted] = useState(false);
 
 
-    const submitFeedback = async()=>{
+        const submitFeedback = async()=>{
+        let userId = auth.user?.profile?.sub;
+        if(!userId){
+            const {
+                data:{user}
+            } = await supabase.auth.getUser();
+            userId = user?.id;
+        }
 
-        const {
-            data:{user}
-        } = await supabase.auth.getUser();
-
-
-        if(!user){
+        if(!userId){
             alert("Please login first");
             return;
         }
 
-
         await api.post("/feedback",{
-            user_id:user.id,
+            user_id:userId,
             message:message
         });
 
-
         setSubmitted(true);
         setMessage("");
-
     };
 
 
