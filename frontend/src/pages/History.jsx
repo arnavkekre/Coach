@@ -1,47 +1,42 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "react-oidc-context";
 import api from "../services/api";
 import { supabase } from "../services/supabase";
 
 function History() {
-
+  const auth = useAuth();
   const [interviews, setInterviews] = useState([]);
   const [selectedInterview, setSelectedInterview] = useState(null);
   const [loading, setLoading] = useState(false);
 
 
   useEffect(() => {
+    if (auth.isLoading) return;
     fetchHistory();
-  }, []);
+  }, [auth.isLoading, auth.user]);
 
 
-  const fetchHistory = async () => {
+    const fetchHistory = async () => {
+    let userId = auth.user?.profile?.sub;
+    if (!userId) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      userId = user?.id;
+    }
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-
-    if (!user) {
+    if (!userId) {
       alert("Please login first");
       return;
     }
 
-
     try {
-
-      const response = await api.get(
-        `/history/${user.id}`
-      );
-
+      const response = await api.get(`/history/${userId}`);
       setInterviews(response.data);
-
-    } catch(error) {
-
+    } catch (error) {
       console.error(error);
       alert("Failed to load history");
-
     }
-
   };
 
 
