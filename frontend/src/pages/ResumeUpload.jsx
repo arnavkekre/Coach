@@ -1,42 +1,46 @@
 import { useState, useRef } from "react";
+import { useAuth } from "react-oidc-context";
 import { supabase } from "../services/supabase";
 import api from "../services/api"
 function ResumeUpload() {
+  const auth = useAuth();
   const [file, setFile] = useState(null);
   const fileInputRef= useRef(null);
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
   };
-  const uploadResume= async ()=>{
-    if(!file){
-        alert("Choose a file first")
-        return
+    const uploadResume = async () => {
+    if (!file) {
+      alert("Choose a file first");
+      return;
     }
-    const {
-  data: { user },
-} = await supabase.auth.getUser();
 
-if (!user) {
-  alert("Please login first");
-  return;
-}
-    const formData= new FormData()
-    formData.append("resume", file)
-    formData.append("user_id", user.id);
-    try{
-        const response=  await api.post(
-            "/upload-resume",
-            formData
-        )
-        console.log("Upload successful!");
-        console.log(response.data);
-        alert("Upload Successful");
+    let userId = auth.user?.profile?.sub;
+    if (!userId) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      userId = user?.id;
     }
-    catch (error) {
-    console.error(error.response?.data || error);
-}
-  }
+
+    if (!userId) {
+      alert("Please login first");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume", file);
+    formData.append("user_id", userId);
+    try {
+      const response = await api.post("/upload-resume", formData);
+      console.log("Upload successful!");
+      console.log(response.data);
+      alert("Upload Successful");
+    } catch (error) {
+      console.error(error.response?.data || error);
+    }
+  };
   const viewResume= ()=> {
     if(!file){
       alert("Choose a file first");
