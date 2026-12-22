@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
+import { useAuth } from "react-oidc-context";
 import api from "../services/api";
 import { supabase } from "../services/supabase";
 import { initFaceLandmarker, analyzeFrame } from "../services/proctoringService";
 
 function Interview() {
+  const auth = useAuth();
   const [interviewId, setInterviewId] = useState(null);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -427,21 +429,25 @@ function Interview() {
     }
   }, [violationCount, started, finished]);
 
-  const startInterview = async () => {
+    const startInterview = async () => {
     try {
       setLoading(true);
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      let userId = auth.user?.profile?.sub;
+      if (!userId) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        userId = user?.id;
+      }
 
-      if (!user) {
+      if (!userId) {
         alert("Please login first");
         return;
       }
 
       const response = await api.post("/interview/start", {
-        user_id: user.id,
+        user_id: userId,
       });
 
       setInterviewId(response.data.interview_id);
