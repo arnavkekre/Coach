@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from "react";
+import { useAuth } from "react-oidc-context";
 import api from "../services/api";
 import { supabase } from "../services/supabase";
 
 function Chat() {
+  const auth = useAuth();
   const [messages, setMessages] = useState([
     {
       sender: "coach",
@@ -273,7 +275,7 @@ function Chat() {
     }
   };
 
-  const handleSend = async () => {
+    const handleSend = async () => {
     if (!question.trim()) return;
 
     const userMessage = question;
@@ -287,17 +289,21 @@ function Chat() {
     setQuestion("");
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      let userId = auth.user?.profile?.sub;
+      if (!userId) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        userId = user?.id;
+      }
 
-      if (!user) {
+      if (!userId) {
         alert("Please login first");
         return;
       }
 
       const response = await api.post("/chat", {
-        user_id: user.id,
+        user_id: userId,
         question: userMessage,
       });
 
