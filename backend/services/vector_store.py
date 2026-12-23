@@ -40,10 +40,10 @@ class VectorStore:
             })
 
         try:
-            # 1. Delete previous embeddings for this user so re-uploads don't duplicate
+           
             supabase.table(self.table_name).delete().eq("user_id", user_id).execute()
 
-            # 2. Insert new persistent embeddings into Supabase PostgreSQL
+        
             supabase.table(self.table_name).insert(records).execute()
             print(f"Successfully saved {len(records)} chunks to Supabase pgvector for user: {user_id}")
         except Exception as e:
@@ -51,9 +51,7 @@ class VectorStore:
             raise
 
     def search(self, query_embedding: np.ndarray, user_id: str, top_k: int = 3) -> List[dict]:
-        """
-        Executes a vector cosine similarity search in Supabase via match_resume_embeddings RPC.
-        """
+        
         try:
             emb_list = query_embedding.tolist() if hasattr(query_embedding, "tolist") else list(query_embedding)
 
