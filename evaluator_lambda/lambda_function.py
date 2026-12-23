@@ -7,7 +7,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
 def evaluate_with_groq(question, answer):
-    """Calls Groq AI to score and evaluate the candidate's answer."""
+    
     prompt = f"""You are a principal software engineer conducting a technical interview.
 Evaluate this candidate's answer thoroughly.
 
@@ -41,7 +41,7 @@ Improvement:
         return result["choices"][0]["message"]["content"]
 
 def save_feedback_to_supabase(interview_id, question, answer, feedback):
-    """Saves the evaluation directly into Supabase interview_answers table via REST."""
+    
     url = f"{SUPABASE_URL}/rest/v1/interview_answers"
     headers = {
         "apikey": SUPABASE_KEY,
@@ -62,7 +62,7 @@ def save_feedback_to_supabase(interview_id, question, answer, feedback):
         return resp.status
 
 def lambda_handler(event, context):
-    """Triggered automatically by Amazon SQS whenever an answer is submitted."""
+    
     print(f"Received SQS event with {len(event.get('Records', []))} record(s)")
     
     for record in event.get("Records", []):
