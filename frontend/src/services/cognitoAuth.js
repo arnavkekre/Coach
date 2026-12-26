@@ -3,7 +3,7 @@ export const cognitoAuthConfig = {
   client_id: "hvvjaabmlr1m9u324ua7mkrlt",
   redirect_uri: window.location.origin,
   response_type: "code",
-  scope: "phone openid email",
+  scope: "phone openid email profile aws.cognito.signin.user.admin",
   onSigninCallback: () => {
     window.history.replaceState({}, document.title, window.location.pathname);
   },
