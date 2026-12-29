@@ -1,16 +1,18 @@
 import { useState, useRef } from "react";
 import { useAuth } from "react-oidc-context";
 import { supabase } from "../services/supabase";
-import api from "../services/api"
+import api from "../services/api";
+
 function ResumeUpload() {
   const auth = useAuth();
   const [file, setFile] = useState(null);
-  const fileInputRef= useRef(null);
+  const fileInputRef = useRef(null);
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
   };
-    const uploadResume = async () => {
+
+  const uploadResume = async () => {
     if (!file) {
       alert("Choose a file first");
       return;
@@ -41,27 +43,29 @@ function ResumeUpload() {
       console.error(error.response?.data || error);
     }
   };
-  const viewResume= ()=> {
-    if(!file){
+
+  const viewResume = () => {
+    if (!file) {
       alert("Choose a file first");
       return;
     }
-      const fileurl= URL.createObjectURL(file);
-      window.open(fileurl, "_blank");
-  }
+    const fileurl = URL.createObjectURL(file);
+    window.open(fileurl, "_blank");
+  };
 
-  const editResume= ()=>{
-    if(fileInputRef.current){
+  const editResume = () => {
+    if (fileInputRef.current) {
       fileInputRef.current.click();
     }
-  }
+  };
 
-  const deleteResume= ()=>{
+  const deleteResume = () => {
     setFile(null);
-    if(fileInputRef.current){
-      fileInputRef.current.value="";
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
-  }
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 py-10">
       <div className="mx-auto max-w-4xl rounded-xl bg-white p-8 shadow-lg">
@@ -74,7 +78,6 @@ function ResumeUpload() {
           questions.
         </p>
 
-        {/* Upload Box */}
         <div className="rounded-lg border-2 border-dashed border-slate-300 p-8 text-center">
           <input
             ref={fileInputRef}
@@ -96,7 +99,6 @@ function ResumeUpload() {
           </p>
         </div>
 
-        {/* Selected File */}
         {file && (
           <div className="mt-8 rounded-lg bg-slate-100 p-4">
             <h2 className="font-semibold">Selected Resume</h2>
