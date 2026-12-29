@@ -3,7 +3,6 @@ import { FaceLandmarker, ObjectDetector, FilesetResolver } from "@mediapipe/task
 let faceLandmarker = null;
 let objectDetector = null;
 
-// Independent consecutive tracking counters
 let noFaceStreak = 0;
 let multipleFaceStreak = 0;
 let headGazeStreak = 0;
@@ -18,7 +17,6 @@ export async function initFaceLandmarker() {
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
     );
 
-    // 1. Face, Lips & Eye Landmarker (confidence 0.5 prevents losing face when looking down)
     faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
       baseOptions: {
         modelAssetPath:
@@ -32,7 +30,6 @@ export async function initFaceLandmarker() {
       outputFaceBlendshapes: true,
     });
 
-    // 2. Object Detector for Mobile Phone
     try {
       objectDetector = await ObjectDetector.createFromOptions(filesetResolver, {
         baseOptions: {
@@ -63,7 +60,6 @@ export function analyzeFrame(videoElement, isRecording = false) {
   const timestamp = performance.now();
 
   try {
-    // ----------------- 1. DETECT MOBILE PHONE (2-frame streak) -----------------
     let phoneDetected = false;
     if (objectDetector) {
       const objResults = objectDetector.detectForVideo(videoElement, timestamp);
@@ -96,11 +92,9 @@ export function analyzeFrame(videoElement, isRecording = false) {
       phoneStreak = 0;
     }
 
-    // ----------------- 2. DETECT FACES (No face & Multiple faces) -----------------
     const faceResults = faceLandmarker.detectForVideo(videoElement, timestamp);
     const rawFaces = faceResults.faceLandmarks || [];
 
-    // Absence check: requires ~3s (5 frames) continuous absence before flagging
     if (rawFaces.length === 0) {
       noFaceStreak++;
       if (noFaceStreak >= 5) {
@@ -115,7 +109,6 @@ export function analyzeFrame(videoElement, isRecording = false) {
       noFaceStreak = 0;
     }
 
-    // Multiple people check with neck/chin shadow rejection
     if (rawFaces.length > 1) {
       const face1 = rawFaces[0];
       const face2 = rawFaces[1];
@@ -128,8 +121,6 @@ export function analyzeFrame(videoElement, isRecording = false) {
       const face1CenterY = (face1[10].y + face1[152].y) / 2;
       const face2CenterY = (face2[10].y + face2[152].y) / 2;
 
-      // Filter out neck folds/shirt collar shadow when tilting head down:
-      // (neck shadows sit vertically right below the face with almost no horizontal offset)
       const isNeckShadow =
         Math.abs(face1CenterX - face2CenterX) < face1Width * 0.35 &&
         face2CenterY > face1CenterY;
@@ -154,9 +145,6 @@ export function analyzeFrame(videoElement, isRecording = false) {
 
     const landmarks = rawFaces[0];
 
-    // ----------------- 3. LIP MOVEMENT / TALKING (When NOT recording answer) -----------------
-    // Landmark 13 = Inner Upper Lip, Landmark 14 = Inner Lower Lip
-    // Landmark 10 = Forehead Top, Landmark 152 = Chin Bottom
     const upperLip = landmarks[13];
     const lowerLip = landmarks[14];
     const forehead = landmarks[10];
@@ -167,13 +155,12 @@ export function analyzeFrame(videoElement, isRecording = false) {
     const mouthRatio = mouthAperture / faceHeight;
 
     if (!isRecording) {
-      // Natural talking aperture ratio > 0.055 or raw aperture > 0.018
       const isMouthOpen = mouthAperture > 0.018 || mouthRatio > 0.055;
 
       if (isMouthOpen) {
-        talkingScore += 2; // Rapidly accumulate when talking
+        talkingScore += 2;
       } else {
-        talkingScore = Math.max(0, talkingScore - 1); // Decay gently so consonants don't kill streak
+        talkingScore = Math.max(0, talkingScore - 1);
       }
 
       if (talkingScore >= 4) {
@@ -187,7 +174,6 @@ export function analyzeFrame(videoElement, isRecording = false) {
       talkingScore = 0;
     }
 
-    // ----------------- 4. HEAD POSE & LOOKING DOWN (Yaw & Pitch) -----------------
     const nose = landmarks[1];
     const leftCheek = landmarks[234];
     const rightCheek = landmarks[454];
@@ -196,14 +182,11 @@ export function analyzeFrame(videoElement, isRecording = false) {
     const faceWidth = Math.abs(rightCheek.x - leftCheek.x) || 0.001;
     const horizontalDisplacement = (nose.x - faceCenterX) / faceWidth;
 
-    // Head turned sideways
     const isHeadTurned = Math.abs(horizontalDisplacement) > 0.40;
 
-    // Head tilted down toward desk or mobile (nose moves down towards chin)
     const verticalPosition = (nose.y - forehead.y) / faceHeight;
     const isHeadTiltedDown = verticalPosition > 0.63;
 
-    // ----------------- 5. EYE GAZE (Blendshapes) -----------------
     let isEyeGlance = false;
     let isLookingDownEye = false;
 
@@ -227,7 +210,6 @@ export function analyzeFrame(videoElement, isRecording = false) {
       }
     }
 
-    // ----------------- 6. TEMPORAL STREAK FOR LOOKING AWAY / DOWN -----------------
     const isLookingDown = isHeadTiltedDown || isLookingDownEye;
     const isLookingAway = isHeadTurned || isEyeGlance;
 
