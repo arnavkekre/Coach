@@ -1,7 +1,7 @@
 name: Deploy Backend to AWS Elastic Beanstalk
 
 on:
-  workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions tab
+  workflow_dispatch:
   push:
     branches:
       - main
