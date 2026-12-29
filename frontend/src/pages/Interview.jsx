@@ -20,8 +20,8 @@ function Interview() {
   const [speechRate, setSpeechRate] = useState(1.0);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [questionNumber, setQuestionNumber] = useState(1);
-  const [timeLeft, setTimeLeft] = useState(25 * 60); // 25-minute countdown in seconds
-  const [proctorStatus, setProctorStatus] = useState("OK"); // "OK", "WARNING", "VIOLATION"
+  const [timeLeft, setTimeLeft] = useState(25 * 60);
+  const [proctorStatus, setProctorStatus] = useState("OK");
   const [proctorWarning, setProctorWarning] = useState(null);
   const [violationCount, setViolationCount] = useState(0);
 
@@ -321,7 +321,6 @@ function Interview() {
     }
   }, [started, finished]);
 
-  // ⏱️ 25-minute countdown timer with auto-finish
   useEffect(() => {
     if (!started || finished) return;
 
@@ -339,15 +338,12 @@ function Interview() {
     return () => clearInterval(timer);
   }, [started, finished, interviewId]);
 
-  // 🛡️ Real-Time AI Proctoring & Tab Switch Guard
-    // 🛡️ Real-Time AI Proctoring & Tab Switch Guard
   useEffect(() => {
     if (!started || finished) return;
 
     let isSubscribed = true;
     let proctorInterval = null;
 
-    // 1. Initialize Google MediaPipe (Clean, no audio lock)
     initFaceLandmarker().then(() => {
       if (!isSubscribed) return;
 
@@ -357,7 +353,6 @@ function Interview() {
           setProctorStatus(analysis.status);
           setProctorWarning(analysis.warning);
 
-          // Cooldown debounce: only add 1 strike every 4 seconds for an ongoing warning
           if (analysis.status === "VIOLATION" || analysis.status === "WARNING") {
             const now = Date.now();
             if (now - lastStrikeTimeRef.current > 4000) {
@@ -369,7 +364,6 @@ function Interview() {
       }, 600);
     });
 
-    // 2. Detect Tab-Switching (Cheating via ChatGPT / Google)
     const handleVisibilityChange = () => {
       if (document.hidden) {
         setProctorStatus("VIOLATION");
@@ -387,9 +381,7 @@ function Interview() {
     };
   }, [started, finished]);
 
-  // 🏁 End Interview Handler (sends telemetry & score to backend)
   const handleEndInterview = async (customMessage) => {
-    
     if (!interviewId || finished) return;
 
     try {
@@ -421,6 +413,7 @@ function Interview() {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     if (started && !finished && violationCount >= 5) {
       handleEndInterview(
@@ -429,7 +422,7 @@ function Interview() {
     }
   }, [violationCount, started, finished]);
 
-    const startInterview = async () => {
+  const startInterview = async () => {
     try {
       setLoading(true);
 
@@ -477,7 +470,7 @@ function Interview() {
       setFeedback(response.data.feedback);
       setAnswer("");
 
-            if (response.data.finished) {
+      if (response.data.finished) {
         const fullspeech = `Feedback: ${response.data.feedback}. Congratulations, you have completed the interview!`;
         handleEndInterview(fullspeech);
       } else {
@@ -517,7 +510,6 @@ function Interview() {
 
         {started && !finished && (
           <div className="mt-8">
-            {/* Status Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 shadow-xs">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-cyan-700 bg-cyan-100 px-2.5 py-0.5 rounded-full">
@@ -529,7 +521,6 @@ function Interview() {
               </div>
 
               <div className="flex items-center gap-3">
-                {/* ⏱️ Countdown Timer */}
                 <div
                   className={`px-3 py-1.5 rounded-lg font-mono text-sm font-semibold flex items-center gap-1.5 border ${
                     timeLeft < 300
@@ -544,7 +535,6 @@ function Interview() {
                   </span>
                 </div>
 
-                {/* 🏁 Finish Button */}
                 <button
                   type="button"
                   onClick={() => handleEndInterview()}
@@ -567,7 +557,6 @@ function Interview() {
               </div>
             </div>
 
-            {/* Webcam & Proctoring Box */}
             <div className="flex flex-col items-center mb-6">
               <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-slate-300 w-80 h-56 bg-black">
                 <video
@@ -578,7 +567,6 @@ function Interview() {
                   className="w-full h-full object-cover"
                 />
 
-                {/* Top-Left: Status Badges */}
                 <div className="absolute top-2 left-2 flex items-center gap-1.5">
                   <span className="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
@@ -595,21 +583,19 @@ function Interview() {
                     }`}
                   >
                     {proctorStatus === "OK"
-  ? "🟢 Attentive"
-  : proctorStatus === "WARNING"
-  ? "🟡 Looking Away"
-  : "🔴 Flagged"}
+                      ? "🟢 Attentive"
+                      : proctorStatus === "WARNING"
+                      ? "🟡 Looking Away"
+                      : "🔴 Flagged"}
                   </span>
                 </div>
 
-                {/* Top-Right: Flags */}
                 {violationCount > 0 && (
                   <div className="absolute top-2 right-2 bg-slate-900/85 backdrop-blur-xs text-rose-300 text-[10px] px-2 py-0.5 rounded-md font-semibold border border-rose-500/40">
                     Flags: {violationCount}
                   </div>
                 )}
 
-                {/* Bottom: Alert Banner */}
                 {proctorWarning && (
                   <div className="absolute bottom-0 inset-x-0 bg-rose-700/90 backdrop-blur-xs text-white text-xs font-semibold py-1 px-3 text-center transition">
                     ⚠️ {proctorWarning}
@@ -618,12 +604,10 @@ function Interview() {
               </div>
             </div>
 
-            {/* Question Text & TTS Toolbar */}
             <div className="bg-slate-100 rounded-lg p-5">
               <h2 className="font-semibold text-lg">Question</h2>
               <p className="mt-3 text-slate-700 leading-relaxed">{question}</p>
 
-              {/* Toolbar */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-lg px-4 py-2.5 shadow-xs">
                 <div className="flex items-center gap-2">
                   <button
@@ -695,7 +679,6 @@ function Interview() {
               </div>
             </div>
 
-            {/* Answer Input Area */}
             <div className="flex items-center justify-between mt-6 mb-2">
               <button
                 type="button"
@@ -744,7 +727,7 @@ function Interview() {
           </div>
         )}
 
-                {finished && (
+        {finished && (
           <div
             className={`mt-8 rounded-xl p-6 text-center border ${
               violationCount >= 5
