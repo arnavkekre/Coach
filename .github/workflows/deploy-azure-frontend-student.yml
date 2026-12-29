@@ -1,4 +1,4 @@
-name: Deploy Frontend to Azure Storage (Student)
+name: Deploy Frontend to S3 and CloudFront
 
 on:
   workflow_dispatch:
@@ -7,11 +7,16 @@ on:
       - main
     paths:
       - 'frontend/**'
-      - '.github/workflows/deploy-azure-frontend-student.yml'
+      - '.github/workflows/deploy-aws-frontend.yml'
+
+env:
+  AWS_REGION: ap-south-1
+  S3_BUCKET: coach-frontend-308657715435
+  CLOUDFRONT_DISTRIBUTION_ID: E3QMGSUIDOHXN8
 
 jobs:
   deploy:
-    name: Build & Upload to Azure $web
+    name: Build & Deploy Frontend to S3
     runs-on: ubuntu-latest
 
     steps:
@@ -23,22 +28,26 @@ jobs:
         with:
           node-version: 20
 
-      - name: Build Frontend
+      - name: Install & Build Frontend
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_API_URL: https://coach-backend-korea.nicepond-ae0bbb9d.koreacentral.azurecontainerapps.io
         run: |
           cd frontend
           npm install
           npm run build
 
-      - name: Upload to Azure Storage ($web)
-        uses: azure/CLI@v2
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          inlineScript: |
-            az storage blob upload-batch \
-              --connection-string "${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}" \
-              -d '$web' \
-              -s frontend/dist \
-              --overwrite
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sync Build to Amazon S3
+        run: |
+          aws s3 sync frontend/dist s3://$S3_BUCKET --delete
+
+      - name: Invalidate CloudFront Cache
+        run: |
+          aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_DISTRIBUTION_ID --paths "/*"
