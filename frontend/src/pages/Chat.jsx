@@ -275,7 +275,7 @@ function Chat() {
     }
   };
 
-    const handleSend = async () => {
+  const handleSend = async () => {
     if (!question.trim()) return;
 
     const userMessage = question;
@@ -330,14 +330,12 @@ function Chat() {
   return (
     <div className="min-h-screen bg-slate-100 flex justify-center py-10">
       <div className="w-full max-w-4xl bg-white rounded-xl shadow-lg flex flex-col">
-        {/* Header */}
         <div className="border-b p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-slate-800">Coach AI</h1>
             <p className="text-slate-600 mt-1">Chat with your AI interview coach.</p>
           </div>
 
-          {/* Smart AI Voice & Speed Toolbar */}
           <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 shadow-xs">
             <button
               type="button"
@@ -410,7 +408,6 @@ function Chat() {
           </div>
         </div>
 
-        {/* Chat Messages */}
         <div className="flex-1 p-6 space-y-4 overflow-y-auto h-125">
           {messages.map((message, index) => (
             <div
@@ -438,7 +435,6 @@ function Chat() {
           ))}
         </div>
 
-        {/* Input Bar */}
         <div className="border-t p-4 flex flex-col sm:flex-row items-center gap-3">
           <button
             type="button"
