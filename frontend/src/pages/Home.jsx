@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 function Home() {
   return (
     <div className="min-h-screen bg-slate-100">
-      {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="text-center">
           <h1 className="text-5xl font-bold text-slate-900">
@@ -34,9 +33,7 @@ function Home() {
         </div>
       </section>
 
-      {/* Features */}
       <section className="mx-auto grid max-w-6xl gap-8 px-6 pb-20 md:grid-cols-3">
-
         <div className="rounded-xl bg-white p-8 shadow">
           <div className="text-4xl">📄</div>
 
@@ -75,19 +72,15 @@ function Home() {
             feedback on every answer.
           </p>
         </div>
-
       </section>
 
-      {/* How it works */}
       <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-6">
-
           <h2 className="text-center text-3xl font-bold text-slate-800">
             How It Works
           </h2>
 
           <div className="mt-12 grid gap-8 md:grid-cols-4">
-
             <div className="text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cyan-500 text-xl font-bold text-white">
                 1
@@ -144,9 +137,7 @@ function Home() {
                 Learn from AI feedback and become interview ready.
               </p>
             </div>
-
           </div>
-
         </div>
       </section>
     </div>
