@@ -1,24 +1,21 @@
 name: Trigger auto deployment for coach-backend-app
 
-# When this action will be executed
 on:
-  # Automatically trigger it when detected changes in repo
   push:
-    branches: 
+    branches:
       [ main ]
     paths:
     - '**'
     - '.github/workflows/coach-backend-app-AutoDeployTrigger-7ef40b0e-0613-41e7-b1b0-452d4476edb8.yml'
 
-  # Allow manual trigger 
-  workflow_dispatch:      
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    permissions: 
-      id-token: write #This is required for requesting the OIDC JWT Token
-      contents: read #Required when GH token is used to authenticate with private repo
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - name: Checkout to the branch
@@ -45,5 +42,3 @@ jobs:
           imageToBuild: arnavcoachacr2026.azurecr.io/coach-backend-app:${{ github.sha }}
           _buildArgumentsKey_: |
             _buildArgumentsValues_
-
-
