@@ -46,12 +46,10 @@ function Navbar() {
   return (
     <nav className="bg-slate-900 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        {/* Logo */}
         <Link to="/" className="text-2xl font-bold text-cyan-400">
           Coach
         </Link>
 
-        {/* Navigation Links */}
         <div className="flex items-center gap-6">
           <Link to="/" className="transition hover:text-cyan-400">
             Home
@@ -79,7 +77,6 @@ function Navbar() {
                 Feedback
               </Link>
 
-              {/* Logged in Username (email hidden) */}
               {editing ? (
                 <div className="flex items-center gap-2">
                   <input
@@ -113,7 +110,6 @@ function Navbar() {
                 </button>
               )}
 
-              {/* Cognito Sign Out */}
               <button
                 onClick={() => cognitoSignOut(auth)}
                 className="transition hover:text-red-400"
@@ -123,7 +119,6 @@ function Navbar() {
             </>
           ) : (
             <>
-              {/* Cognito Sign In / Sign Up Trigger */}
               <button
                 onClick={() => auth.signinRedirect()}
                 className="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-900 transition hover:bg-cyan-400"
