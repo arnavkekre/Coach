@@ -46,8 +46,16 @@ function Navbar() {
   return (
     <nav className="bg-slate-900 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link to="/" className="text-2xl font-bold text-cyan-400">
-          Coach
+                <Link
+          to="/"
+          className="flex items-center gap-2.5 text-2xl font-bold text-cyan-400"
+        >
+          <img
+            src="/favicon.svg"
+            alt="Coach logo"
+            className="h-8 w-8 rounded-lg"
+          />
+          <span>Coach</span>
         </Link>
 
         <div className="flex items-center gap-6">
