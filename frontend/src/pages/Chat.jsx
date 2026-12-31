@@ -2,6 +2,16 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "react-oidc-context";
 import api from "../services/api";
 import { supabase } from "../services/supabase";
+import {
+  Mic,
+  Square,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+  Send,
+  Sparkles,
+} from "lucide-react";
 
 function Chat() {
   const auth = useAuth();
@@ -328,77 +338,99 @@ function Chat() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex justify-center py-10">
-      <div className="w-full max-w-4xl bg-white rounded-xl shadow-lg flex flex-col">
-        <div className="border-b p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-800">Coach AI</h1>
-            <p className="text-slate-600 mt-1">Chat with your AI interview coach.</p>
+    <div className="mx-auto flex max-w-5xl justify-center px-6 py-8">
+      <div className="flex h-[calc(100vh-8.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 shadow-2xl backdrop-blur-xl">
+        <div className="flex flex-col gap-4 border-b border-white/10 bg-slate-950/60 p-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-3">
+            <img
+              src="/favicon.svg"
+              alt="Coach AI"
+              className="h-10 w-10 rounded-xl shadow-[0_0_20px_rgba(34,211,238,0.2)]"
+            />
+            <div>
+              <h1 className="text-xl font-bold text-white">Coach AI</h1>
+              <p className="text-xs text-slate-400">
+                Chat with your AI interview coach.
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2">
             <button
               type="button"
               onClick={stopSpeaking}
               disabled={!isSpeaking && !isPaused}
-              className={`text-xs font-bold px-2 py-1.5 rounded-md flex items-center gap-1 shadow-xs transition ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                 isSpeaking || isPaused
-                  ? "bg-red-500 hover:bg-red-600 text-white cursor-pointer"
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  ? "border border-rose-500/30 bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                  : "bg-white/5 text-slate-500 cursor-not-allowed"
               }`}
               title="Stop speaking permanently"
             >
-              ⏹️ Stop
+              <Square className="h-3 w-3" />
+              <span>Stop</span>
             </button>
 
             <button
               type="button"
               onClick={togglePauseResume}
               disabled={!isSpeaking && !isPaused}
-              className={`text-xs font-bold px-2 py-1.5 rounded-md flex items-center gap-1 shadow-xs transition ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                 isSpeaking || isPaused
-                  ? "bg-slate-800 hover:bg-slate-900 text-white cursor-pointer"
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  ? "bg-white/10 text-white hover:bg-white/15 cursor-pointer"
+                  : "bg-white/5 text-slate-500 cursor-not-allowed"
               }`}
               title={isPaused ? "Resume speaking" : "Pause audio"}
             >
-              {isPaused ? "▶️ Resume" : "⏸️ Pause"}
+              {isPaused ? (
+                <Play className="h-3 w-3" />
+              ) : (
+                <Pause className="h-3 w-3" />
+              )}
+              <span>{isPaused ? "Resume" : "Pause"}</span>
             </button>
 
             <button
               type="button"
               onClick={toggleMute}
-              className={`text-xs font-semibold px-2 py-1.5 rounded-md flex items-center gap-1 border transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 voiceEnabled
-                  ? "border-slate-300 text-slate-700 hover:bg-slate-100"
-                  : "border-red-300 bg-red-50 text-red-600 font-bold"
+                  ? "border-white/15 text-slate-200 hover:bg-white/10"
+                  : "border-rose-500/40 bg-rose-500/15 text-rose-300 font-bold"
               }`}
               title={voiceEnabled ? "Mute audio" : "Unmute audio"}
             >
-              {voiceEnabled ? "🔊 Mute" : "🔇 Unmute"}
+              {voiceEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+              <span>{voiceEnabled ? "Mute" : "Unmute"}</span>
             </button>
 
-            <span className="text-xs font-medium text-slate-500 mx-1">
+            <span className="mx-1 text-xs font-medium text-slate-400">
               {!voiceEnabled
-                ? "🔇 Muted"
+                ? "Muted"
                 : isSpeaking
-                ? `🔊 Speaking (${speechRate}x)...`
+                ? `Speaking (${speechRate}x)...`
                 : isPaused
-                ? "⏸️ Paused"
-                : "⚪ Ready"}
+                ? "Paused"
+                : "Ready"}
             </span>
 
-            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
-              <span className="text-slate-500 font-medium text-xs">Speed:</span>
+            <div className="flex items-center gap-1 border-l border-white/10 pl-2">
+              <span className="mr-1 text-xs font-medium text-slate-500">
+                Speed:
+              </span>
               {[1.0, 1.25, 1.5, 2.0].map((rate) => (
                 <button
                   key={rate}
                   type="button"
                   onClick={() => changeSpeedOnTheFly(rate)}
-                  className={`text-xs px-2 py-1 rounded font-semibold transition cursor-pointer ${
+                  className={`rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${
                     speechRate === rate
-                      ? "bg-cyan-500 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      ? "bg-cyan-400 text-slate-950"
+                      : "bg-white/5 text-slate-300 hover:bg-white/10"
                   }`}
                 >
                   {rate}x
@@ -408,49 +440,67 @@ function Chat() {
           </div>
         </div>
 
-        <div className="flex-1 p-6 space-y-4 overflow-y-auto h-125">
+        <div className="flex-1 space-y-4 overflow-y-auto p-6">
           {messages.map((message, index) => (
             <div
               key={index}
-              className={`max-w-[75%] rounded-xl px-4 py-3 ${
-                message.sender === "user"
-                  ? "ml-auto bg-cyan-500 text-white"
-                  : "bg-slate-200 text-slate-900"
+              className={`flex items-start gap-3 ${
+                message.sender === "user" ? "justify-end" : "justify-start"
               }`}
             >
-              <p>{message.text}</p>
               {message.sender === "coach" && (
-                <div className="mt-2 flex items-center gap-2 pt-1 border-t border-slate-300/60">
-                  <button
-                    type="button"
-                    onClick={() => speakText(message.text, 0, speechRate)}
-                    className="text-xs text-slate-600 hover:text-slate-900 flex items-center gap-1 font-medium transition cursor-pointer"
-                    title="Listen to this message"
-                  >
-                    🔊 Listen
-                  </button>
+                <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+                  <Sparkles className="h-4 w-4" />
                 </div>
               )}
+
+              <div
+                className={`max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  message.sender === "user"
+                    ? "bg-gradient-to-r from-cyan-400 to-sky-500 font-medium text-slate-950 shadow-[0_4px_20px_rgba(34,211,238,0.2)]"
+                    : "border border-white/10 bg-slate-950/70 text-slate-100"
+                }`}
+              >
+                <p className="whitespace-pre-wrap">{message.text}</p>
+                {message.sender === "coach" && (
+                  <div className="mt-2.5 flex items-center gap-2 border-t border-white/10 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => speakText(message.text, 0, speechRate)}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 transition hover:text-cyan-300 cursor-pointer"
+                      title="Listen to this message"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      <span>Listen</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           ))}
         </div>
 
-        <div className="border-t p-4 flex flex-col sm:flex-row items-center gap-3">
+        <div className="flex flex-col items-center gap-3 border-t border-white/10 bg-slate-950/60 p-4 sm:flex-row">
           <button
             type="button"
             onClick={isRecording ? stopRecording : startRecording}
             disabled={isTranscribing}
-            className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 shadow-sm transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
               isRecording
-                ? "bg-red-500 hover:bg-red-600 text-white animate-pulse"
-                : "bg-slate-800 hover:bg-slate-900 text-white"
+                ? "bg-rose-500 text-white animate-pulse"
+                : "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
             }`}
           >
-            {isRecording ? "⏹️ Stop Recording" : "🎙️ Speak Answer"}
+            {isRecording ? (
+              <Square className="h-4 w-4" />
+            ) : (
+              <Mic className="h-4 w-4 text-cyan-400" />
+            )}
+            <span>{isRecording ? "Stop Recording" : "Speak Answer"}</span>
           </button>
 
           {isTranscribing && (
-            <span className="text-sm text-cyan-600 font-medium animate-pulse whitespace-nowrap">
+            <span className="whitespace-nowrap text-xs font-medium text-cyan-400 animate-pulse">
               Transcribing with Whisper...
             </span>
           )}
@@ -458,7 +508,7 @@ function Chat() {
           <input
             type="text"
             placeholder="Ask something about your resume..."
-            className="flex-1 border rounded-lg px-4 py-2 w-full"
+            className="w-full flex-1 rounded-xl border border-white/10 bg-slate-900/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/20"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
@@ -471,9 +521,10 @@ function Chat() {
 
           <button
             onClick={handleSend}
-            className="bg-cyan-500 text-white px-6 py-2 rounded-lg hover:bg-cyan-600 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.25)] transition hover:brightness-110 cursor-pointer"
           >
-            Send
+            <Send className="h-4 w-4" />
+            <span>Send</span>
           </button>
         </div>
       </div>
