@@ -3,6 +3,22 @@ import { useAuth } from "react-oidc-context";
 import api from "../services/api";
 import { supabase } from "../services/supabase";
 import { initFaceLandmarker, analyzeFrame } from "../services/proctoringService";
+import {
+  Mic,
+  Square,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+  Clock,
+  ShieldCheck,
+  ShieldAlert,
+  Flag,
+  Sparkles,
+  CheckCircle2,
+  Video,
+  Send,
+} from "lucide-react";
 
 function Interview() {
   const auth = useAuth();
@@ -492,43 +508,84 @@ function Interview() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 py-10">
-      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-8">
-        <h1 className="text-3xl font-bold text-slate-800">AI Interview Coach</h1>
-        <p className="text-slate-600 mt-2">
-          Practice technical interviews based on your resume.
-        </p>
+    <div className="mx-auto max-w-6xl px-6 py-10">
+      {!started && (
+        <div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-slate-900/70 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-1 text-xs font-semibold text-cyan-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Adaptive AI Interview Studio</span>
+          </div>
 
-        {!started && (
+          <h1 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
+            AI Interview Coach
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">
+            Practice technical interviews based on your resume with real-time
+            voice transcription and edge computer-vision proctoring.
+          </p>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4">
+              <Mic className="h-5 w-5 text-cyan-400" />
+              <p className="mt-2 text-sm font-semibold text-white">
+                Voice + Text
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Speak naturally with Whisper transcription and adjustable TTS playback.
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4">
+              <Video className="h-5 w-5 text-emerald-400" />
+              <p className="mt-2 text-sm font-semibold text-white">
+                Edge Proctoring
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Local MediaPipe gaze, head-pose &amp; tab-focus monitoring.
+              </p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4">
+              <Clock className="h-5 w-5 text-indigo-400" />
+              <p className="mt-2 text-sm font-semibold text-white">
+                25-Min Session
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Adaptive follow-up questions with instant scoring &amp; feedback.
+              </p>
+            </div>
+          </div>
+
           <button
             onClick={startInterview}
-            className="mt-8 bg-cyan-500 text-white px-6 py-3 rounded-lg hover:bg-cyan-600 cursor-pointer font-semibold shadow-xs transition"
+            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.3)] transition hover:brightness-110 cursor-pointer"
           >
-            {loading ? "Starting..." : "Start Interview"}
+            <Play className="h-4 w-4" />
+            <span>{loading ? "Starting..." : "Start Interview"}</span>
           </button>
-        )}
+        </div>
+      )}
 
-        {started && !finished && (
-          <div className="mt-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 shadow-xs">
+      {started && !finished && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/70 p-5 backdrop-blur-xl">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-cyan-700 bg-cyan-100 px-2.5 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                   Adaptive Interview Mode
                 </span>
-                <h3 className="text-xl font-bold text-slate-800 mt-1">
+                <h3 className="mt-1.5 text-xl font-bold text-white">
                   Question #{questionNumber}
                 </h3>
               </div>
 
               <div className="flex items-center gap-3">
                 <div
-                  className={`px-3 py-1.5 rounded-lg font-mono text-sm font-semibold flex items-center gap-1.5 border ${
+                  className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 font-mono text-sm font-bold ${
                     timeLeft < 300
-                      ? "bg-red-50 text-red-600 border-red-300 animate-pulse"
-                      : "bg-white text-slate-700 border-slate-200"
+                      ? "border-rose-500/40 bg-rose-500/15 text-rose-300 animate-pulse"
+                      : "border-white/10 bg-slate-950/70 text-slate-200"
                   }`}
                 >
-                  <span>⏱️</span>
+                  <Clock className="h-4 w-4 text-cyan-400" />
                   <span>
                     {Math.floor(timeLeft / 60)}:
                     {(timeLeft % 60).toString().padStart(2, "0")}
@@ -539,10 +596,10 @@ function Interview() {
                   type="button"
                   onClick={() => handleEndInterview()}
                   disabled={questionNumber <= 3 || loading}
-                  className={`px-4 py-2 text-sm font-semibold rounded-lg transition shadow-xs ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                     questionNumber > 3
-                      ? "bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
-                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                      ? "bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+                      : "border border-white/10 bg-white/5 text-slate-500 cursor-not-allowed"
                   }`}
                   title={
                     questionNumber <= 3
@@ -550,126 +607,97 @@ function Interview() {
                       : "Finish interview now"
                   }
                 >
-                  {questionNumber <= 3
-                    ? `Answer ${4 - questionNumber} more to finish`
-                    : "🏁 Finish & View Report"}
+                  <Flag className="h-3.5 w-3.5" />
+                  <span>
+                    {questionNumber <= 3
+                      ? `Answer ${4 - questionNumber} more to finish`
+                      : "Finish & View Report"}
+                  </span>
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-col items-center mb-6">
-              <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-slate-300 w-80 h-56 bg-black">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full h-full object-cover"
-                />
+            <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 backdrop-blur-xl">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                Question
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-100">
+                {question}
+              </p>
 
-                <div className="absolute top-2 left-2 flex items-center gap-1.5">
-                  <span className="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 shadow">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                    LIVE
-                  </span>
-
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold shadow transition ${
-                      proctorStatus === "OK"
-                        ? "bg-emerald-600/90 text-white"
-                        : proctorStatus === "WARNING"
-                        ? "bg-amber-600/90 text-white animate-pulse"
-                        : "bg-rose-600/90 text-white animate-pulse"
-                    }`}
-                  >
-                    {proctorStatus === "OK"
-                      ? "🟢 Attentive"
-                      : proctorStatus === "WARNING"
-                      ? "🟡 Looking Away"
-                      : "🔴 Flagged"}
-                  </span>
-                </div>
-
-                {violationCount > 0 && (
-                  <div className="absolute top-2 right-2 bg-slate-900/85 backdrop-blur-xs text-rose-300 text-[10px] px-2 py-0.5 rounded-md font-semibold border border-rose-500/40">
-                    Flags: {violationCount}
-                  </div>
-                )}
-
-                {proctorWarning && (
-                  <div className="absolute bottom-0 inset-x-0 bg-rose-700/90 backdrop-blur-xs text-white text-xs font-semibold py-1 px-3 text-center transition">
-                    ⚠️ {proctorWarning}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-slate-100 rounded-lg p-5">
-              <h2 className="font-semibold text-lg">Question</h2>
-              <p className="mt-3 text-slate-700 leading-relaxed">{question}</p>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-lg px-4 py-2.5 shadow-xs">
-                <div className="flex items-center gap-2">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/70 px-4 py-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={stopSpeaking}
                     disabled={!isSpeaking && !isPaused}
-                    className={`text-xs font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1 shadow-xs transition ${
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                       isSpeaking || isPaused
-                        ? "bg-red-500 hover:bg-red-600 text-white cursor-pointer"
-                        : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                        ? "border border-rose-500/30 bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 cursor-pointer"
+                        : "bg-white/5 text-slate-500 cursor-not-allowed"
                     }`}
                   >
-                    ⏹️ Stop
+                    <Square className="h-3 w-3" />
+                    <span>Stop</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={togglePauseResume}
                     disabled={!isSpeaking && !isPaused}
-                    className={`text-xs font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1 shadow-xs transition ${
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                       isSpeaking || isPaused
-                        ? "bg-slate-800 hover:bg-slate-900 text-white cursor-pointer"
-                        : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                        ? "bg-white/10 text-white hover:bg-white/15 cursor-pointer"
+                        : "bg-white/5 text-slate-500 cursor-not-allowed"
                     }`}
                   >
-                    {isPaused ? "▶️ Resume" : "⏸️ Pause"}
+                    {isPaused ? (
+                      <Play className="h-3 w-3" />
+                    ) : (
+                      <Pause className="h-3 w-3" />
+                    )}
+                    <span>{isPaused ? "Resume" : "Pause"}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={toggleMute}
-                    className={`text-xs font-semibold px-2.5 py-1.5 rounded-md flex items-center gap-1 border transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                       voiceEnabled
-                        ? "border-slate-300 text-slate-700 hover:bg-slate-100"
-                        : "border-red-300 bg-red-50 text-red-600 font-bold"
+                        ? "border-white/15 text-slate-200 hover:bg-white/10"
+                        : "border-rose-500/40 bg-rose-500/15 text-rose-300 font-bold"
                     }`}
                   >
-                    {voiceEnabled ? "🔊 Mute" : "🔇 Unmute"}
+                    {voiceEnabled ? (
+                      <Volume2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <VolumeX className="h-3.5 w-3.5" />
+                    )}
+                    <span>{voiceEnabled ? "Mute" : "Unmute"}</span>
                   </button>
 
-                  <span className="text-xs font-medium text-slate-500 ml-1">
+                  <span className="ml-1 text-xs font-medium text-slate-400">
                     {!voiceEnabled
-                      ? "🔇 Muted"
+                      ? "Muted"
                       : isSpeaking
-                      ? `🔊 Speaking (${speechRate}x)...`
+                      ? `Speaking (${speechRate}x)...`
                       : isPaused
-                      ? "⏸️ Paused"
-                      : "⚪ Ready"}
+                      ? "Paused"
+                      : "Ready"}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-slate-500 font-medium mr-1">Speed:</span>
+                  <span className="mr-1 font-medium text-slate-500">Speed:</span>
                   {[1.0, 1.25, 1.5, 2.0].map((rate) => (
                     <button
                       key={rate}
                       type="button"
                       onClick={() => changeSpeedOnTheFly(rate)}
-                      className={`px-2.5 py-1 rounded font-semibold transition cursor-pointer ${
+                      className={`rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
                         speechRate === rate
-                          ? "bg-cyan-500 text-white shadow-xs"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          ? "bg-cyan-400 text-slate-950"
+                          : "bg-white/5 text-slate-300 hover:bg-white/10"
                       }`}
                     >
                       {rate}x
@@ -679,91 +707,175 @@ function Interview() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-6 mb-2">
-              <button
-                type="button"
-                onClick={isRecording ? stopRecording : startRecording}
-                disabled={loading || isTranscribing}
-                className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 shadow-sm transition cursor-pointer ${
-                  isRecording
-                    ? "bg-red-500 hover:bg-red-600 text-white animate-pulse"
-                    : "bg-slate-800 hover:bg-slate-900 text-white"
-                }`}
-              >
-                {isRecording ? "⏹️ Stop Recording" : "🎙️ Speak Answer"}
-              </button>
+            <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 backdrop-blur-xl">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={isRecording ? stopRecording : startRecording}
+                  disabled={loading || isTranscribing}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition cursor-pointer ${
+                    isRecording
+                      ? "bg-rose-500 text-white animate-pulse"
+                      : "border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10"
+                  }`}
+                >
+                  {isRecording ? (
+                    <Square className="h-4 w-4" />
+                  ) : (
+                    <Mic className="h-4 w-4 text-cyan-400" />
+                  )}
+                  <span>
+                    {isRecording ? "Stop Recording" : "Speak Answer"}
+                  </span>
+                </button>
 
-              {isTranscribing && (
-                <span className="text-sm text-cyan-600 font-medium animate-pulse">
-                  Transcribing your answer with Whisper...
-                </span>
-              )}
+                {isTranscribing && (
+                  <span className="text-xs font-medium text-cyan-400 animate-pulse">
+                    Transcribing your answer with Whisper...
+                  </span>
+                )}
+              </div>
+
+              <textarea
+                className="w-full rounded-xl border border-white/10 bg-slate-950/70 p-4 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/20"
+                rows="5"
+                placeholder="Speak or type your answer..."
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+              />
+
+              <button
+                onClick={submitAnswer}
+                disabled={loading}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.25)] transition hover:brightness-110 cursor-pointer"
+              >
+                <Send className="h-4 w-4" />
+                <span>{loading ? "Evaluating..." : "Submit Answer"}</span>
+              </button>
             </div>
 
-            <textarea
-              className="w-full mt-2 border border-slate-300 rounded-lg p-4 focus:outline-cyan-500"
-              rows="5"
-              placeholder="Speak or type your answer..."
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-            />
-
-            <button
-              onClick={submitAnswer}
-              disabled={loading}
-              className="mt-4 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 font-semibold cursor-pointer shadow-xs transition"
-            >
-              {loading ? "Evaluating..." : "Submit Answer"}
-            </button>
+            {feedback && (
+              <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-6">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-300">
+                  Feedback
+                </h2>
+                <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-100">
+                  {feedback}
+                </p>
+              </div>
+            )}
           </div>
-        )}
 
-        {feedback && (
-          <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-5">
-            <h2 className="font-bold text-lg text-blue-900">Feedback</h2>
-            <p className="mt-3 whitespace-pre-line text-blue-800 leading-relaxed">
-              {feedback}
-            </p>
+          <div className="lg:col-span-4">
+            <div className="sticky top-24 rounded-2xl border border-white/10 bg-slate-900/70 p-5 backdrop-blur-xl">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Proctoring HUD
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-bold text-rose-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-pulse" />
+                  LIVE
+                </span>
+              </div>
+
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/15 bg-black">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="h-full w-full object-cover"
+                />
+
+                <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow backdrop-blur-md ${
+                      proctorStatus === "OK"
+                        ? "bg-emerald-500/85 text-slate-950"
+                        : proctorStatus === "WARNING"
+                        ? "bg-amber-400/90 text-slate-950 animate-pulse"
+                        : "bg-rose-600/90 text-white animate-pulse"
+                    }`}
+                  >
+                    {proctorStatus === "OK"
+                      ? "Attentive"
+                      : proctorStatus === "WARNING"
+                      ? "Looking Away"
+                      : "Flagged"}
+                  </span>
+                </div>
+
+                {violationCount > 0 && (
+                  <div className="absolute right-2.5 top-2.5 rounded-md border border-rose-500/40 bg-slate-950/85 px-2 py-0.5 text-[10px] font-semibold text-rose-300 backdrop-blur-md">
+                    Flags: {violationCount}
+                  </div>
+                )}
+
+                {proctorWarning && (
+                  <div className="absolute inset-x-0 bottom-0 bg-rose-700/90 px-3 py-1.5 text-center text-xs font-semibold text-white backdrop-blur-md">
+                    {proctorWarning}
+                  </div>
+                )}
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                Computer vision runs 100% locally in your browser—no video
+                frames leave your device.
+              </p>
+            </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {finished && (
-          <div
-            className={`mt-8 rounded-xl p-6 text-center border ${
-              violationCount >= 5
-                ? "bg-rose-50 border-rose-300"
-                : "bg-emerald-50 border-emerald-200"
+      {finished && (
+        <div
+          className={`mx-auto mt-8 max-w-2xl rounded-2xl border p-8 text-center backdrop-blur-xl ${
+            violationCount >= 5
+              ? "border-rose-500/30 bg-rose-500/10"
+              : "border-emerald-500/30 bg-emerald-500/10"
+          }`}
+        >
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/80">
+            {violationCount >= 5 ? (
+              <ShieldAlert className="h-7 w-7 text-rose-400" />
+            ) : (
+              <CheckCircle2 className="h-7 w-7 text-emerald-400" />
+            )}
+          </div>
+
+          <h2
+            className={`text-2xl font-bold ${
+              violationCount >= 5 ? "text-rose-300" : "text-emerald-300"
             }`}
           >
-            <h2
-              className={`text-2xl font-bold ${
-                violationCount >= 5 ? "text-rose-800" : "text-emerald-800"
-              }`}
-            >
+            {violationCount >= 5
+              ? "Interview Terminated for Security Violations"
+              : "Interview Completed!"}
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-300">
+            {violationCount >= 5
+              ? "Session was automatically disqualified due to repeated proctoring violations. Integrity Score: 0%."
+              : "Your answers and proctoring telemetry have been safely recorded."}
+          </p>
+
+          <a
+            href="/history"
+            className={`mt-6 inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold text-slate-950 transition ${
+              violationCount >= 5
+                ? "bg-rose-400 hover:bg-rose-300"
+                : "bg-emerald-400 hover:bg-emerald-300"
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4" />
+            <span>
               {violationCount >= 5
-                ? "🚨 Interview Terminated for Security Violations"
-                : "🎉 Interview Completed!"}
-            </h2>
-            <p className="mt-2 text-slate-600">
-              {violationCount >= 5
-                ? "Session was automatically disqualified due to repeated proctoring violations. Integrity Score: 0%."
-                : "Your answers and proctoring telemetry have been safely recorded."}
-            </p>
-            <a
-              href="/history"
-              className={`inline-block mt-4 px-6 py-2.5 font-semibold rounded-lg shadow-sm transition text-white ${
-                violationCount >= 5
-                  ? "bg-rose-600 hover:bg-rose-700"
-                  : "bg-emerald-600 hover:bg-emerald-700"
-              }`}
-            >
-              {violationCount >= 5
-                ? "View Incident Report in History →"
-                : "View Detailed Evaluation & Proctoring Score →"}
-            </a>
-          </div>
-        )}
-      </div>
+                ? "View Incident Report in History"
+                : "View Detailed Evaluation & Proctoring Score"}
+            </span>
+          </a>
+        </div>
+      )}
     </div>
   );
 }
