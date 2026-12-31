@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111C33"/>
+      <stop offset="100%" stop-color="#0B1221"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="128" y1="112" x2="384" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" stroke="#1E293B" stroke-width="6"/>
+  <!-- Mic cradle -->
+  <path d="M148 256C148 315.647 196.353 364 256 364C315.647 364 364 315.647 364 256" stroke="url(#cyan)" stroke-width="32" stroke-linecap="round"/>
+  <!-- Soundwave bars -->
+  <rect x="192" y="216" width="28" height="84" rx="14" fill="url(#cyan)"/>
+  <rect x="242" y="172" width="28" height="156" rx="14" fill="url(#cyan)"/>
+  <rect x="292" y="216" width="28" height="84" rx="14" fill="url(#cyan)"/>
+  <!-- AI Spark -->
+  <path d="M366 108L377.5 138.5L408 150L377.5 161.5L366 192L354.5 161.5L324 150L354.5 138.5L366 108Z" fill="url(#cyan)"/>
+</svg>
