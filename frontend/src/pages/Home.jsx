@@ -5,6 +5,11 @@ function Home() {
     <div className="min-h-screen bg-slate-100">
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="text-center">
+          <img
+            src="/coach_icon.png"
+            alt="Coach"
+            className="mx-auto mb-6 h-16 w-16 rounded-2xl shadow-lg"
+          />
           <h1 className="text-5xl font-bold text-slate-900">
             Ace Your Next Technical Interview
           </h1>
